@@ -1,0 +1,546 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-deep: #081024;
+  --primary-blue: #2E6391;
+  --soft-cyan: #C9E8ED;
+  --accent-gold: #E0AA4F;
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg-deep);
+  color: var(--soft-cyan);
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* 3D Globe Background - FIXED */
+#globe-bg {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Particle Canvas - Background */
+#particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* AI Pulse Effect */
+.ai-pulse {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%,
+      rgba(46, 99, 145, 0.3) 0%,
+      rgba(8, 16, 36, 0.97) 80%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Container */
+.container {
+  position: relative;
+  z-index: 10;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+  border-radius: 50px;
+  background: rgba(8, 16, 36, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(46, 99, 145, 0.3);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--primary-blue), var(--accent-gold));
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--bg-deep);
+  box-shadow: 0 0 30px var(--primary-blue);
+}
+
+.logo-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--soft-cyan), var(--primary-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.5rem;
+  background: linear-gradient(135deg, var(--primary-blue), var(--bg-deep));
+  border-radius: 30px;
+  border: 1px solid var(--primary-blue);
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  background: #ff4444;
+  border-radius: 50%;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+/* Hero Section */
+.hero {
+  text-align: center;
+  padding: 3rem 2rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+  color: var(--soft-cyan);
+  position: relative;
+  display: inline-block;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Glitch Effect - Putih, muncul 5 detik sekali */
+.glitch-text {
+  position: relative;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.glitch-text.glitch-active::before {
+  animation: glitch-anim-1 0.3s linear 2;
+  color: #ffffff;
+  z-index: 1;
+  opacity: 1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.glitch-text.glitch-active::after {
+  animation: glitch-anim-2 0.3s linear 2;
+  color: #ffffff;
+  z-index: 1;
+  opacity: 1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes glitch-anim-1 {
+  0% {
+    transform: translate(0);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translate(-5px, 2px);
+    opacity: 0.9;
+  }
+
+  40% {
+    transform: translate(-5px, -2px);
+    opacity: 0.8;
+  }
+
+  60% {
+    transform: translate(5px, 2px);
+    opacity: 0.9;
+  }
+
+  80% {
+    transform: translate(5px, -2px);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes glitch-anim-2 {
+  0% {
+    transform: translate(0);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translate(5px, -2px);
+    opacity: 0.8;
+  }
+
+  40% {
+    transform: translate(5px, 2px);
+    opacity: 0.9;
+  }
+
+  60% {
+    transform: translate(-5px, -2px);
+    opacity: 0.8;
+  }
+
+  80% {
+    transform: translate(-5px, 2px);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(0);
+    opacity: 1;
+  }
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  background: rgba(46, 99, 145, 0.2);
+  padding: 0.8rem 2rem;
+  border-radius: 50px;
+  display: inline-block;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(46, 99, 145, 0.3);
+}
+
+/* Current Time Bar */
+.current-time-bar {
+  background: rgba(224, 170, 79, 0.15);
+  border: 1px solid var(--accent-gold);
+  border-radius: 50px;
+  padding: 1rem 2rem;
+  margin: 2rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  backdrop-filter: blur(10px);
+}
+
+.time-value {
+  color: var(--accent-gold);
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+/* SCOREBOARD - PERTAMA */
+.scoreboard {
+  margin: 3rem 0;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-title span {
+  background: var(--primary-blue);
+  color: var(--bg-deep);
+  padding: 0.3rem 1rem;
+  border-radius: 30px;
+  font-size: 1rem;
+  box-shadow: 0 0 20px var(--primary-blue);
+}
+
+.ranking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.ranking-card {
+  padding: 2rem;
+  text-align: center;
+  background: rgba(8, 16, 36, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(46, 99, 145, 0.3);
+  border-radius: 24px;
+  transition: all 0.3s ease;
+}
+
+.ranking-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 30px rgba(46, 99, 145, 0.3);
+}
+
+.ranking-card.first-place {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 40px rgba(224, 170, 79, 0.3);
+}
+
+.rank-number {
+  font-size: 3rem;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--primary-blue);
+}
+
+.first-place .rank-number {
+  -webkit-text-stroke: 2px var(--accent-gold);
+}
+
+.team-name {
+  font-size: 1.5rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+.team-score {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-shadow: 0 0 20px rgba(224, 170, 79, 0.3);
+}
+
+/* Day Navigation */
+.day-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 3rem 0;
+}
+
+.day-btn {
+  padding: 1rem 3rem;
+  background: rgba(8, 16, 36, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(46, 99, 145, 0.3);
+  border-radius: 50px;
+  color: var(--soft-cyan);
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.day-btn.active {
+  background: var(--primary-blue);
+  color: white;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 30px var(--primary-blue);
+}
+
+.day-btn.past {
+  opacity: 0.5;
+}
+
+/* Timeline - KEDUA */
+.timeline-day {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: rgba(8, 16, 36, 0.5);
+  backdrop-filter: blur(10px);
+  border-radius: 32px;
+  border: 1px solid rgba(46, 99, 145, 0.3);
+}
+
+.timeline-day.active-day {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 50px rgba(224, 170, 79, 0.2);
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--primary-blue);
+}
+
+.day-title {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--soft-cyan), var(--primary-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.day-status {
+  padding: 0.5rem 1.5rem;
+  border-radius: 30px;
+  font-weight: 600;
+}
+
+.status-live {
+  background: #ff4444;
+  color: white;
+  animation: pulse 1s infinite;
+}
+
+.status-upcoming {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.status-completed {
+  background: rgba(46, 99, 145, 0.3);
+}
+
+/* Timeline Items - TANPA BADGE LIVE NOW */
+.timeline-item {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 2rem;
+  padding: 1.2rem;
+  background: rgba(46, 99, 145, 0.1);
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
+}
+
+.timeline-item.current-event {
+  background: linear-gradient(90deg,
+      rgba(224, 170, 79, 0.2),
+      rgba(46, 99, 145, 0.1));
+  border: 1px solid var(--accent-gold);
+  box-shadow: 0 0 30px rgba(224, 170, 79, 0.2);
+}
+
+.timeline-item.past-event {
+  opacity: 0.5;
+}
+
+.timeline-time {
+  font-size: 1.1rem;
+  color: var(--primary-blue);
+  font-weight: 600;
+}
+
+.timeline-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.timeline-location {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+/* Progress Bar */
+.event-progress {
+  margin-top: 0.5rem;
+  height: 4px;
+  background: rgba(46, 99, 145, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-gold);
+  width: 0%;
+  transition: width 1s ease;
+}
+
+/* Notification Button */
+.notification-btn {
+  background: var(--accent-gold);
+  color: var(--bg-deep);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 1rem;
+  transition: all 0.3s ease;
+}
+
+.notification-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px var(--accent-gold);
+}
+
+.notification-btn.enabled {
+  background: var(--primary-blue);
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .day-navigation {
+    gap: 1rem;
+  }
+
+  .day-btn {
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .section-title {
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,936 @@
+<!-- admin-panel.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Admin Neural Control</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #081024;
+            --bg-medium: #0e1a2b;
+            --primary-blue: #2E6391;
+            --primary-glow: #4d8bc0;
+            --soft-cyan: #C9E8ED;
+            --accent-gold: #E0AA4F;
+            --accent-glow: #f5c57a;
+            --glass-bg: rgba(46, 99, 145, 0.1);
+            --glass-border: rgba(46, 99, 145, 0.2);
+            --danger: #ff4444;
+            --success: #00C851;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-deep);
+            color: var(--soft-cyan);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .admin-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem 1rem;
+            background: rgba(8, 16, 36, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            text-align: center;
+        }
+
+        .admin-title {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--soft-cyan), var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-badge {
+            background: var(--accent-gold);
+            color: var(--bg-deep);
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(46, 99, 145, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, var(--primary-blue), transparent 70%);
+            opacity: 0.1;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin: 0.5rem 0;
+            word-break: break-word;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Teams Grid */
+        .teams-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .team-card {
+            background: rgba(46, 99, 145, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-blue);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .team-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .team-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--soft-cyan), var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .team-rank {
+            font-size: 2rem;
+            font-weight: 700;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--primary-blue);
+        }
+
+        .team-score-display {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .current-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-shadow: 0 0 30px rgba(224, 170, 79, 0.5);
+            word-break: break-word;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Score Controls */
+        .score-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .control-btn {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 48px;
+        }
+
+        .btn-minus {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-minus:hover,
+        .btn-minus:active {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .btn-plus {
+            background: rgba(0, 200, 81, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .btn-plus:hover,
+        .btn-plus:active {
+            background: var(--success);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* Custom Input */
+        .custom-score {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(8, 16, 36, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            color: var(--soft-cyan);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            min-height: 48px;
+        }
+
+        .custom-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 20px var(--primary-blue);
+        }
+
+        .custom-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-blue);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+        .custom-btn:hover,
+        .custom-btn:active {
+            background: var(--accent-gold);
+            color: var(--bg-deep);
+            transform: scale(1.02);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .quick-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(46, 99, 145, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            color: var(--soft-cyan);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+
+        .quick-btn:hover,
+        .quick-btn:active {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* Reset Button Special Style */
+        .quick-btn:last-child {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: rgba(255, 68, 68, 0.1);
+            font-weight: 600;
+        }
+
+        .quick-btn:last-child:hover,
+        .quick-btn:last-child:active {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(8, 16, 36, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .log-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .clear-log {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--danger);
+            border-radius: 20px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 40px;
+        }
+
+        .clear-log:hover,
+        .clear-log:active {
+            background: var(--danger);
+            color: white;
+        }
+
+        .log-items {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            background: rgba(46, 99, 145, 0.1);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            border-left: 3px solid var(--accent-gold);
+            word-break: break-word;
+        }
+
+        .log-time {
+            color: var(--primary-blue);
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            display: inline-block;
+        }
+
+        .log-team {
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        /* Security */
+        .security-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .login-box {
+            max-width: 400px;
+            width: 100%;
+            padding: 2rem;
+            background: rgba(46, 99, 145, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            text-align: center;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--accent-gold);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(8, 16, 36, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            color: var(--soft-cyan);
+            font-size: 1rem;
+            min-height: 48px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-blue);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+        .login-btn:hover,
+        .login-btn:active {
+            background: var(--accent-gold);
+            color: var(--bg-deep);
+        }
+
+        .error-message {
+            color: var(--danger);
+            margin-top: 1rem;
+        }
+
+        /* Animations */
+        .score-up {
+            animation: scoreFlash 0.5s ease;
+        }
+        
+        @keyframes scoreFlash {
+            0%, 100% { transform: scale(1); color: var(--accent-gold); }
+            50% { transform: scale(1.2); color: var(--soft-cyan); text-shadow: 0 0 30px white; }
+        }
+
+        /* DESKTOP STYLES - DIPERBAIKI */
+        @media (min-width: 1024px) {
+            body {
+                padding: 2rem;
+            }
+
+            .admin-header {
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 1.5rem 2rem;
+                border-radius: 50px;
+            }
+
+            .admin-title {
+                font-size: 2.2rem;
+            }
+
+            /* Grid 2 kolom untuk desktop */
+            .teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+
+            .team-card {
+                padding: 2rem;
+            }
+
+            .team-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .team-name {
+                font-size: 1.8rem;
+                text-align: left;
+            }
+
+            /* Score controls dalam 1 baris */
+            .score-controls {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .control-btn {
+                font-size: 1.3rem;
+                padding: 1rem;
+            }
+
+            /* Custom score dalam 1 baris */
+            .custom-score {
+                flex-direction: row;
+                gap: 1rem;
+            }
+
+            .custom-input {
+                flex: 2;
+            }
+
+            .custom-btn {
+                flex: 1;
+                font-size: 1.2rem;
+            }
+
+            /* Quick actions 4 kolom */
+            .quick-actions {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1rem;
+                margin-top: 1.5rem;
+            }
+
+            .quick-btn {
+                font-size: 1.1rem;
+                padding: 1rem;
+            }
+
+            /* Stats lebih besar */
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2rem;
+            }
+
+            .stat-card {
+                padding: 2rem;
+            }
+
+            .stat-value {
+                font-size: 3rem;
+            }
+
+            .stat-label {
+                font-size: 1rem;
+            }
+        }
+
+        /* Large Desktop - 3 kolom */
+        @media (min-width: 1400px) {
+            .teams-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Tablet */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .admin-header {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .current-score {
+                font-size: 2.5rem;
+            }
+
+            .team-name {
+                font-size: 1.3rem;
+            }
+
+            .team-rank {
+                font-size: 1.8rem;
+            }
+
+            .control-btn {
+                font-size: 1rem;
+                padding: 0.7rem;
+            }
+
+            .quick-btn {
+                font-size: 0.9rem;
+                padding: 0.7rem;
+            }
+        }
+
+        /* Landscape mode */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .security-overlay {
+                align-items: flex-start;
+                padding-top: 2rem;
+            }
+
+            .login-box {
+                padding: 1.5rem;
+            }
+
+            .login-title {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        button, 
+        .control-btn, 
+        .custom-btn, 
+        .quick-btn, 
+        .clear-log, 
+        .login-btn {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hide number input spinners */
+        .custom-input::-webkit-outer-spin-button,
+        .custom-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .custom-input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+    <!-- Security Overlay -->
+    <div class="security-overlay" id="securityOverlay">
+        <div class="login-box">
+            <div class="login-title">⚡ ADMIN ACCESS</div>
+            <input type="password" class="login-input" id="passwordInput" placeholder="Enter Access Code" onkeypress="handleKeyPress(event)" inputmode="text">
+            <button class="login-btn" onclick="checkPassword()">ENTER</button>
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+    </div>
+
+    <div class="admin-container" id="adminContent" style="display: none;">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1 class="admin-title">ADMIN CONTROL PANEL</h1>
+            <div class="admin-badge">LIVE</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Teams</div>
+                <div class="stat-value" id="totalTeams">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Points</div>
+                <div class="stat-value" id="totalPoints">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Highest Score</div>
+                <div class="stat-value" id="highestScore">0</div>
+            </div>
+        </div>
+
+        <!-- Teams Grid -->
+        <h2 style="margin: 2rem 0 1rem; font-size: clamp(1.5rem, 4vw, 2rem);">⚡ TEAM CONTROL</h2>
+        <div class="teams-grid" id="teamsContainer">
+            <!-- Teams will be loaded here -->
+        </div>
+
+        <!-- Activity Log -->
+        <div class="activity-log">
+            <div class="log-header">
+                <span class="log-title">📋 ACTIVITY LOG</span>
+                <button class="clear-log" onclick="clearLog()">Clear</button>
+            </div>
+            <div class="log-items" id="activityLog"></div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA50NLn-WPpM_vFaUXLXHScwA44AgZg5zQ",
+            authDomain: "retreat-ai-2026.firebaseapp.com",
+            databaseURL: "https://retreat-ai-2026-default-rtdb.firebaseio.com",
+            projectId: "retreat-ai-2026",
+            storageBucket: "retreat-ai-2026.firebasestorage.app",
+            messagingSenderId: "568120316804",
+            appId: "1:568120316804:web:f3ece438ae77ea21c483d1"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const teamsRef = database.ref("teams");
+
+        // Security
+        const ACCESS_CODE = "RETREAT_AI_2026";
+        let isAuthenticated = false;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const errorMsg = document.getElementById('errorMessage');
+            
+            if (password === ACCESS_CODE) {
+                isAuthenticated = true;
+                document.getElementById('securityOverlay').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+                loadTeams();
+                addLog('SYSTEM', 'Admin access granted');
+            } else {
+                errorMsg.textContent = '❌ Access Denied';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        // Load Teams
+        function loadTeams() {
+            teamsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('teamsContainer');
+                const teams = [];
+                
+                let totalPoints = 0;
+                let highestScore = 0;
+
+                if (data) {
+                    for (let key in data) {
+                        teams.push({
+                            id: key,
+                            name: data[key].name,
+                            score: data[key].score
+                        });
+                        totalPoints += data[key].score;
+                        if (data[key].score > highestScore) {
+                            highestScore = data[key].score;
+                        }
+                    }
+                } else {
+                    // Dummy data for testing
+                    const dummyTeams = [
+                        { id: 'team1', name: 'TIM BIRU', score: 2450 },
+                        { id: 'team2', name: 'TIM MERAH', score: 2100 },
+                        { id: 'team3', name: 'TIM KUNING', score: 1890 },
+                        { id: 'team4', name: 'TIM HIJAU', score: 1670 },
+                        { id: 'team5', name: 'TIM UNGU', score: 1520 }
+                    ];
+                    
+                    dummyTeams.forEach(team => {
+                        teams.push(team);
+                        totalPoints += team.score;
+                        if (team.score > highestScore) {
+                            highestScore = team.score;
+                        }
+                    });
+                }
+
+                // Update stats
+                document.getElementById('totalTeams').textContent = teams.length;
+                document.getElementById('totalPoints').textContent = totalPoints.toLocaleString();
+                document.getElementById('highestScore').textContent = highestScore.toLocaleString();
+
+                // Sort by score
+                teams.sort((a, b) => b.score - a.score);
+
+                // Render teams
+                container.innerHTML = '';
+                teams.forEach((team, index) => {
+                    container.innerHTML += `
+                        <div class="team-card" id="team-${team.id}">
+                            <div class="team-header">
+                                <span class="team-name">${team.name}</span>
+                                <span class="team-rank">#${index + 1}</span>
+                            </div>
+                            <div class="team-score-display">
+                                <div class="current-score" id="score-${team.id}">${team.score}</div>
+                                <div class="score-label">NEURAL POINTS</div>
+                            </div>
+                            <div class="score-controls">
+                                <button class="control-btn btn-minus" onclick="updateScore('${team.id}', -10)">−10</button>
+                                <button class="control-btn btn-plus" onclick="updateScore('${team.id}', 10)">+10</button>
+                            </div>
+                            <div class="score-controls">
+                                <button class="control-btn btn-minus" onclick="updateScore('${team.id}', -50)">−50</button>
+                                <button class="control-btn btn-plus" onclick="updateScore('${team.id}', 50)">+50</button>
+                            </div>
+                            <div class="custom-score">
+                                <input type="number" class="custom-input" id="input-${team.id}" placeholder="Custom amount" min="1" inputmode="numeric">
+                                <button class="custom-btn" onclick="addCustomScore('${team.id}')">Add</button>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="quick-btn" onclick="updateScore('${team.id}', 100)">+100</button>
+                                <button class="quick-btn" onclick="updateScore('${team.id}', 250)">+250</button>
+                                <button class="quick-btn" onclick="updateScore('${team.id}', 500)">+500</button>
+                                <button class="quick-btn" onclick="resetScore('${team.id}')">Reset</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        // Update Score
+        function updateScore(teamId, amount) {
+            const teamRef = database.ref(`teams/${teamId}`);
+            
+            teamRef.once('value').then((snapshot) => {
+                const team = snapshot.val();
+                if (!team) return;
+                
+                const currentScore = team.score;
+                const newScore = Math.max(0, currentScore + amount);
+                
+                teamRef.update({ score: newScore }).then(() => {
+                    // Animate the score update
+                    const scoreElement = document.getElementById(`score-${teamId}`);
+                    if (scoreElement) {
+                        scoreElement.classList.add('score-up');
+                        setTimeout(() => scoreElement.classList.remove('score-up'), 500);
+                    }
+                    
+                    // Add to log
+                    const action = amount > 0 ? '+' : '';
+                    addLog(team.name, `${action}${amount} points (${currentScore} → ${newScore})`);
+                });
+            });
+        }
+
+        // Add Custom Score
+        function addCustomScore(teamId) {
+            const input = document.getElementById(`input-${teamId}`);
+            const amount = parseInt(input.value);
+            
+            if (amount && amount > 0) {
+                updateScore(teamId, amount);
+                input.value = '';
+            } else {
+                alert('Please enter a valid positive number');
+            }
+        }
+
+        // Reset Score
+        function resetScore(teamId) {
+            if (confirm('Reset score to 0?')) {
+                const teamRef = database.ref(`teams/${teamId}`);
+                
+                teamRef.once('value').then((snapshot) => {
+                    const team = snapshot.val();
+                    if (!team) return;
+                    
+                    teamRef.update({ score: 0 }).then(() => {
+                        addLog(team.name, `Score reset (${team.score} → 0)`);
+                    });
+                });
+            }
+        }
+
+        // Activity Log
+        function addLog(team, action) {
+            const logContainer = document.getElementById('activityLog');
+            const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            
+            const logItem = document.createElement('div');
+            logItem.className = 'log-item';
+            logItem.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-team">${team}</span>
+                <span>${action}</span>
+            `;
+            
+            logContainer.insertBefore(logItem, logContainer.firstChild);
+            
+            // Keep only last 50 logs
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('activityLog').innerHTML = '';
+            addLog('SYSTEM', 'Activity log cleared');
+        }
+    </script>
+</body>
+</html>

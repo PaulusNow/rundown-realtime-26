@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rundown Realtime | Retreat 2026</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- 3D Globe Background - FIXED -->
+    <div id="globe-bg"></div>
+    
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- AI Pulse Effect -->
+    <div class="ai-pulse"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo-icon">AI</div>
+                <div class="logo-text">RETREAT 2026</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="notification-btn" id="notificationBtn" onclick="requestNotificationPermission()">
+                    🔔 Notifikasi
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="glitch-text" data-text="PANDANGAN KEKRISTENAN TERHADAP ARTIFICIAL INTELLIGENCE (AI)">PANDANGAN KEKRISTENAN TERHADAP ARTIFICIAL INTELLIGENCE (AI)</h1>
+            <div class="hero-subtitle">
+                <span>✦ GPdI Kalam Hayat ✦</span>
+            </div>
+        </section>
+
+        <!-- Current Time Bar -->
+        <div class="current-time-bar">
+            <span>⏰ CURRENT TIME</span>
+            <span class="time-value" id="currentTime">--:--:--</span>
+            <span id="currentDate" style="color: var(--primary-blue);"></span>
+            <span class="day-status status-live" id="eventIndicator">DAY 1</span>
+        </div>
+
+        <!-- SCOREBOARD - PERTAMA -->
+        <section class="scoreboard">
+            <h2 class="section-title">
+                <span>LIVE</span>
+                SCOREBOARD
+            </h2>
+            <div class="ranking-grid" id="rankingContainer">
+                <div style="text-align: center; padding: 3rem; background: rgba(8,16,36,0.5); border-radius: 24px;">Memuat data...</div>
+            </div>
+        </section>
+
+        <!-- Day Navigation -->
+        <div class="day-navigation" id="dayNavigation">
+            <button class="day-btn active" onclick="scrollToDay(1)">DAY 1</button>
+            <button class="day-btn" onclick="scrollToDay(2)">DAY 2</button>
+            <button class="day-btn" onclick="scrollToDay(3)">DAY 3</button>
+        </div>
+
+        <!-- TIMELINE - KEDUA -->
+        <div id="timelineContainer"></div>
+    </div>
+
+    <script src="main.js"></script>
+
+</body>
+</html>
