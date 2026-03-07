@@ -1,31 +1,35 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rundown Realtime | Retreat 2026</title>
-    
+    <title>Rundown | Retreat 2026</title>
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
 
+    <link rel="icon" type="image/x-icon" href="images/logo.ico">
     <link rel="stylesheet" href="style.css">
-    
+
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    
+
     <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
+
 <body>
     <!-- 3D Globe Background - FIXED -->
     <div id="globe-bg"></div>
-    
+
     <!-- Particle Canvas -->
     <canvas id="particle-canvas"></canvas>
-    
+
     <!-- AI Pulse Effect -->
     <div class="ai-pulse"></div>
 
@@ -45,12 +49,13 @@
 
         <!-- Hero Section -->
         <section class="hero">
-            <h1 class="glitch-text" data-text="PANDANGAN KEKRISTENAN TERHADAP ARTIFICIAL INTELLIGENCE (AI)">PANDANGAN KEKRISTENAN TERHADAP ARTIFICIAL INTELLIGENCE (AI)</h1>
+            <h1 class="glitch-text" data-text="Project H.U.M.A.N">Project H.U.M.A.N</h1>
+            <h2 class="glitch-subtitle" data-text="(Health & Utilization of Muscular and Active Neurology)">(Health &
+                Utilization of Muscular and Active Neurology)</h2>
             <div class="hero-subtitle">
                 <span>✦ GPdI Kalam Hayat ✦</span>
             </div>
         </section>
-
         <!-- Current Time Bar -->
         <div class="current-time-bar">
             <span>⏰ CURRENT TIME</span>
@@ -62,11 +67,11 @@
         <!-- SCOREBOARD - PERTAMA -->
         <section class="scoreboard">
             <h2 class="section-title">
-                <span>LIVE</span>
                 SCOREBOARD
             </h2>
             <div class="ranking-grid" id="rankingContainer">
-                <div style="text-align: center; padding: 3rem; background: rgba(8,16,36,0.5); border-radius: 24px;">Memuat data...</div>
+                <div style="text-align: center; padding: 3rem; background: rgba(8,16,36,0.5); border-radius: 24px;">
+                    Memuat data...</div>
             </div>
         </section>
 
@@ -84,4 +89,5 @@
     <script src="main.js"></script>
 
 </body>
+
 </html>

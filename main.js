@@ -24,9 +24,9 @@ let EVENT_DATES = {
 
 if (TESTING_MODE) {
     EVENT_DATES = {
-        day1: new Date(2026, 1, 21),
-        day2: new Date(2026, 1, 22),
-        day3: new Date(2026, 1, 23)
+        day1: new Date(2026, 2, 6),
+        day2: new Date(2026, 2, 7),
+        day3: new Date(2026, 2, 8)
     };
 }
 
@@ -189,88 +189,200 @@ function getProgressPercentage(start, end) {
     return (elapsed / total) * 100;
 }
 
+// ========== SLIDER STATE ==========
+let activeSlide = getCurrentDay();
+if (activeSlide < 1 || activeSlide > 3) activeSlide = 1;
+
+function updateSliderHeight(day) {
+    const slide = document.getElementById(`day-${day}`);
+    const wrapper = document.getElementById('sliderWrapper');
+    if (slide && wrapper) {
+        wrapper.style.height = slide.scrollHeight + 'px';
+    }
+}
+
+function goToDay(day) {
+    activeSlide = day;
+    const track = document.getElementById('sliderTrack');
+    if (track) {
+        track.style.transform = `translateX(-${(day - 1) * 100}%)`;
+    }
+    updateSliderHeight(day);
+    // Update nav buttons
+    document.querySelectorAll('.day-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i + 1 === day);
+    });
+}
+
+function scrollToDay(day) {
+    goToDay(day);
+}
+
 // ========== RENDER FUNCTIONS ==========
 function renderDayNavigation() {
-    const currentDay = getCurrentDay();
-    const btns = document.querySelectorAll('.day-btn');
-
-    btns.forEach((btn, index) => {
+    document.querySelectorAll('.day-btn').forEach((btn, index) => {
         const day = index + 1;
         const status = getDayStatus(day);
-
         btn.classList.remove('active', 'past');
-        if (day === currentDay) btn.classList.add('active');
+        if (day === activeSlide) btn.classList.add('active');
         if (status === 'completed') btn.classList.add('past');
     });
 }
 
-function renderTimeline() {
+// Build slider HTML once on init
+function buildTimeline() {
     const container = document.getElementById('timelineContainer');
     const currentDay = getCurrentDay();
 
-    let html = '';
+    let html = '<div class="slider-wrapper" id="sliderWrapper"><div class="slider-track" id="sliderTrack">';
 
     for (let day = 1; day <= 3; day++) {
         const dayData = TIMELINE_DATA[`day${day}`];
         const dayStatus = getDayStatus(day);
-        let dayClass = 'timeline-day';
-
+        let dayClass = 'timeline-day slider-slide';
         if (day === currentDay) dayClass += ' active-day';
-        if (dayStatus === 'completed') dayClass += ' past-day';
 
         html += `<div class="${dayClass}" id="day-${day}">`;
         html += `<div class="day-header">`;
         html += `<h2 class="day-title">${dayData.title}</h2>`;
-        html += `<span class="day-status status-${dayStatus}">${dayStatus.toUpperCase()}</span>`;
-        html += `</div><div class="timeline-items">`;
+        html += `<span class="day-status status-${dayStatus}" id="daystatus-${day}">${dayStatus.toUpperCase()}</span>`;
+        html += `</div><div class="timeline-items" id="items-${day}">`;
 
-        dayData.items.forEach(item => {
+        dayData.items.forEach((item, itemIndex) => {
             const eventStatus = getEventStatus(item, dayData.date);
             let itemClass = 'timeline-item';
-
             if (eventStatus === 'past') itemClass += ' past-event';
             if (eventStatus === 'current') itemClass += ' current-event';
 
-            html += `<div class="${itemClass}">`;
-
+            html += `<div class="${itemClass}" id="item-${day}-${itemIndex}">`;
             html += `<div class="timeline-time">${item.start} - ${item.end}</div>`;
             html += `<div class="timeline-content">`;
             html += `<div class="timeline-title">${item.title}</div>`;
             html += `<div class="timeline-location">📍 ${item.location}</div>`;
-
             if (eventStatus === 'current') {
                 const progress = getProgressPercentage(item.start, item.end);
-                html += `<div class="event-progress"><div class="progress-fill" style="width: ${progress}%"></div></div>`;
+                html += `<div class="event-progress"><div class="progress-fill" id="progress-${day}-${itemIndex}" style="width:${progress}%"></div></div>`;
             }
-
             html += `</div></div>`;
         });
 
         html += `</div></div>`;
     }
 
+    html += '</div></div>';
     container.innerHTML = html;
+
+    // Set initial slider position without animation
+    const track = document.getElementById('sliderTrack');
+    track.style.transition = 'none';
+    track.style.transform = `translateX(-${(activeSlide - 1) * 100}%)`;
+    requestAnimationFrame(() => {
+        track.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+        updateSliderHeight(activeSlide);
+    });
+
+    setupSwipe();
+}
+
+// Update only event statuses every second 
+function updateTimelineStatus() {
+    for (let day = 1; day <= 3; day++) {
+        const dayData = TIMELINE_DATA[`day${day}`];
+        dayData.items.forEach((item, itemIndex) => {
+            const el = document.getElementById(`item-${day}-${itemIndex}`);
+            if (!el) return;
+            const eventStatus = getEventStatus(item, dayData.date);
+
+            // Update classes
+            el.classList.remove('past-event', 'current-event');
+            if (eventStatus === 'past') el.classList.add('past-event');
+            if (eventStatus === 'current') el.classList.add('current-event');
+
+            // Update progress bar if current
+            if (eventStatus === 'current') {
+                let bar = el.querySelector('.progress-fill');
+                if (!bar) {
+                    const content = el.querySelector('.timeline-content');
+                    const div = document.createElement('div');
+                    div.className = 'event-progress';
+                    div.innerHTML = `<div class="progress-fill" id="progress-${day}-${itemIndex}"></div>`;
+                    content.appendChild(div);
+                    bar = div.querySelector('.progress-fill');
+                }
+                bar.style.width = getProgressPercentage(item.start, item.end) + '%';
+            }
+        });
+    }
+}
+
+// Alias kept for setInterval compatibility
+function renderTimeline() {
+    updateTimelineStatus();
+}
+
+// ========== SWIPE / DRAG ==========
+let swipeSetup = false;
+function setupSwipe() {
+    if (swipeSetup) return;
+    swipeSetup = true;
+
+    const wrapper = document.getElementById('sliderWrapper');
+    if (!wrapper) return;
+
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+
+    // Touch
+    wrapper.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dragging = true;
+    }, { passive: true });
+
+    wrapper.addEventListener('touchend', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = startX - e.changedTouches[0].clientX;
+        const dy = Math.abs(startY - e.changedTouches[0].clientY);
+        if (Math.abs(dx) > 40 && Math.abs(dx) > dy) {
+            if (dx > 0 && activeSlide < 3) goToDay(activeSlide + 1);
+            else if (dx < 0 && activeSlide > 1) goToDay(activeSlide - 1);
+        }
+    }, { passive: true });
+
+    // Mouse drag
+    wrapper.addEventListener('mousedown', (e) => {
+        startX = e.clientX;
+        dragging = true;
+        e.preventDefault();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = startX - e.clientX;
+        if (Math.abs(dx) > 40) {
+            if (dx > 0 && activeSlide < 3) goToDay(activeSlide + 1);
+            else if (dx < 0 && activeSlide > 1) goToDay(activeSlide - 1);
+        }
+    });
+
+    wrapper.addEventListener('mousemove', (e) => {
+        if (dragging) e.preventDefault();
+    });
 }
 
 function updateCurrentTime() {
     const now = new Date();
     document.getElementById('currentTime').textContent =
         now.toLocaleTimeString('id-ID', { hour12: false });
-
     document.getElementById('currentDate').textContent =
         now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-
     const currentDay = getCurrentDay();
     let text = currentDay === 0 ? 'BELUM DIMULAI' :
         currentDay === 4 ? 'SELESAI' : `DAY ${currentDay}`;
     document.getElementById('eventIndicator').textContent = text;
-}
-
-function scrollToDay(day) {
-    const el = document.getElementById(`day-${day}`);
-    if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
 }
 
 // ========== SCOREBOARD ==========
@@ -420,13 +532,13 @@ animateGlobe();
 
 // ========== INIT ==========
 window.onload = function () {
+    buildTimeline();
     renderDayNavigation();
-    renderTimeline();
     loadScoreboard();
 
     updateCurrentTime();
     setInterval(updateCurrentTime, 1000);
-    setInterval(renderTimeline, 1000);
+    setInterval(updateTimelineStatus, 1000);
 
     window.addEventListener('resize', () => {
         canvas.width = window.innerWidth;
